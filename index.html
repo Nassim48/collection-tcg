@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collection TCG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08080f;--bg2:#0f0f1e;--bg3:#14142a;--border:#2a2a4a;
+  --text:#e8e0ff;--muted:#6b6b9a;
+  --ygo:#d4a017;--ygo-bg:#1a1200;--ygo-border:#3a2a00;
+  --lorcana:#3b9ddd;--lorcana-bg:#00111e;--lorcana-border:#00253a;
+  --pokemon:#e84040;--pokemon-bg:#1e0000;--pokemon-border:#3a0000;
+}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.site-header{text-align:center;padding:32px 20px 6px}
+.site-header h1{font-family:'Cinzel',serif;font-size:clamp(20px,5vw,36px);font-weight:700;letter-spacing:3px;color:#fff}
+.global-stats{display:flex;justify-content:center;gap:10px;padding:14px 20px;flex-wrap:wrap}
+.gstat{background:var(--bg3);border:0.5px solid var(--border);border-radius:10px;padding:10px 20px;text-align:center;min-width:80px}
+.gstat-val{font-family:'Cinzel',serif;font-size:22px;font-weight:600;color:#c8a2ff}
+.gstat-lbl{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.nav{display:flex;max-width:960px;margin:0 auto;border-bottom:1px solid var(--border);padding:0 20px}
+.nav-btn{padding:12px 20px;border:none;background:transparent;cursor:pointer;font-family:'Cinzel',serif;font-size:12px;font-weight:600;letter-spacing:2px;color:var(--muted);display:flex;align-items:center;gap:10px;transition:all 0.2s;border-bottom:2px solid transparent;margin-bottom:-1px;text-transform:uppercase}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active-ygo{color:var(--ygo);border-bottom-color:var(--ygo)}
+.nav-btn.active-lorcana{color:var(--lorcana);border-bottom-color:var(--lorcana)}
+.nav-btn.active-pokemon{color:var(--pokemon);border-bottom-color:var(--pokemon)}
+.nav-logo{height:22px;width:auto;object-fit:contain;flex-shrink:0}
+main{max-width:960px;margin:0 auto;padding:20px}
+.page{display:none}.page.active{display:block}
+.type-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.type-tab{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s}
+.type-tab:hover{color:var(--text);border-color:#4a4a6a}
+.tab-ygo.active{background:var(--ygo-bg);border-color:var(--ygo);color:var(--ygo)}
+.tab-lorcana.active{background:var(--lorcana-bg);border-color:var(--lorcana);color:var(--lorcana)}
+.tab-pokemon.active{background:var(--pokemon-bg);border-color:var(--pokemon);color:var(--pokemon)}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.page-stats{display:flex;gap:10px}
+.pstat{background:var(--bg3);border:0.5px solid var(--border);border-radius:8px;padding:8px 14px;text-align:center}
+.pstat-val{font-family:'Cinzel',serif;font-size:16px;font-weight:600}
+.pstat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.search-bar{flex:1;min-width:200px;max-width:280px}
+.search-input{width:100%;background:var(--bg3);border:0.5px solid var(--border);color:var(--text);border-radius:8px;padding:8px 12px;font-size:13px;font-family:'Rajdhani',sans-serif}
+.search-input:focus{outline:none;border-color:#7c3aed}
+.series-group{margin-bottom:24px}
+.series-title{font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:8px 0 10px;border-bottom:0.5px solid var(--border);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.series-count{font-size:11px;color:#4a4a6a}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.product-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 10px;cursor:pointer;transition:all 0.15s;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;user-select:none}
+.product-card:hover{border-color:#4a4a8a;background:#12122a}
+.product-card.owned{background:#0f1a0f;border-color:#2a4a2a}
+.product-card.owned::after{content:'✓';position:absolute;top:6px;right:8px;font-size:14px;color:#4caf50;font-weight:700}
+.product-img{width:100%;height:64px;object-fit:contain;margin-bottom:8px;border-radius:4px}
+.product-img-placeholder{width:100%;height:64px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:28px;opacity:0.3}
+.product-name{font-size:11px;color:var(--text);line-height:1.35;font-weight:500}
+.product-date{font-size:10px;color:var(--muted);margin-top:4px}
+.product-qty{position:absolute;top:6px;left:8px;background:#2a4a2a;color:#4caf50;font-size:10px;font-weight:600;padding:1px 5px;border-radius:10px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg3);border:0.5px solid #3a2a6a;border-radius:14px;padding:24px;width:360px;max-width:95vw}
+.modal-img{width:100%;max-height:100px;object-fit:contain;margin-bottom:14px;border-radius:6px}
+.modal-name{font-family:'Cinzel',serif;font-size:15px;color:#e8d5ff;margin-bottom:4px}
+.modal-date{font-size:12px;color:var(--muted);margin-bottom:16px}
+.modal-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;display:block}
+.modal-input{width:100%;background:var(--bg);border:0.5px solid #3a3a5a;color:var(--text);border-radius:8px;padding:8px 11px;font-size:14px;font-family:'Rajdhani',sans-serif;margin-bottom:12px}
+.modal-input:focus{outline:none;border-color:#7c3aed}
+.modal-actions{display:flex;gap:8px;margin-top:4px}
+.modal-actions button{flex:1;padding:9px;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;cursor:pointer;letter-spacing:1px;transition:opacity 0.2s}
+.btn-cancel{background:transparent;border:0.5px solid #3a3a5a;color:var(--muted)}
+.btn-remove{background:#3a0000;border:0.5px solid #6a0000;color:#e84040}
+.btn-save{background:#2a4a2a;border:none;color:#4caf50}
+.btn-save:hover,.btn-remove:hover{opacity:0.85}
+.loading{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid #2a2a4a;border-top-color:#c8a2ff;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-msg{text-align:center;padding:30px;color:#e84040;font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>Collection TCG</h1>
+</header>
+
+<div class="global-stats">
+  <div class="gstat"><div class="gstat-val" id="g-owned">0</div><div class="gstat-lbl">Possédés</div></div>
+  <div class="gstat"><div class="gstat-val" id="g-total">0</div><div class="gstat-lbl">Sets dispo</div></div>
+  <div class="gstat"><div class="gstat-val" id="g-spent">0 €</div><div class="gstat-lbl">Investi</div></div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active-ygo" data-game="ygo" onclick="showGame('ygo')">
+    <img class="nav-logo" src="https://images.ygoprodeck.com/images/misc/logo_tcg.png" alt="Yu-Gi-Oh" onerror="this.outerHTML='⚡'">
+    Yu-Gi-Oh
+  </button>
+  <button class="nav-btn" data-game="lorcana" onclick="showGame('lorcana')">
+    <img class="nav-logo" src="https://lorcana-api.com/images/lorcana-logo.png" alt="Lorcana" onerror="this.outerHTML='✨'" style="height:20px">
+    Lorcana
+  </button>
+  <button class="nav-btn" data-game="pokemon" onclick="showGame('pokemon')">
+    <img class="nav-logo" src="https://www.pokemon.com/static-assets/content-assets/cms2/img/misc/logos/home/logo-tcg.png" alt="Pokémon" onerror="this.outerHTML='🔴'" style="height:20px">
+    Pokémon
+  </button>
+</nav>
+
+<main>
+  <div id="page-ygo" class="page active">
+    <div class="type-tabs" id="tabs-ygo"></div>
+    <div class="page-header">
+      <div class="page-stats" id="stats-ygo"></div>
+      <input class="search-input search-bar" placeholder="🔍 Rechercher un set..." oninput="filterSets('ygo',this.value)" />
+    </div>
+    <div id="content-ygo"><div class="loading"><span class="spinner"></span>Chargement des sets Yu-Gi-Oh...</div></div>
+  </div>
+  <div id="page-lorcana" class="page">
+    <div class="type-tabs" id="tabs-lorcana"></div>
+    <div class="page-header">
+      <div class="page-stats" id="stats-lorcana"></div>
+      <input class="search-input search-bar" placeholder="🔍 Rechercher un set..." oninput="filterSets('lorcana',this.value)" />
+    </div>
+    <div id="content-lorcana"><div class="loading"><span class="spinner"></span>Chargement des sets Lorcana...</div></div>
+  </div>
+  <div id="page-pokemon" class="page">
+    <div class="type-tabs" id="tabs-pokemon"></div>
+    <div class="page-header">
+      <div class="page-stats" id="stats-pokemon"></div>
+      <input class="search-input search-bar" placeholder="🔍 Rechercher un set..." oninput="filterSets('pokemon',this.value)" />
+    </div>
+    <div id="content-pokemon"><div class="loading"><span class="spinner"></span>Chargement des sets Pokémon...</div></div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <img class="modal-img" id="m-img" src="" alt="" style="display:none">
+    <div class="modal-name" id="m-name"></div>
+    <div class="modal-date" id="m-date"></div>
+    <label class="modal-label">Prix payé (€)</label>
+    <input class="modal-input" type="number" id="m-price" min="0" step="0.01" placeholder="ex: 4.50" />
+    <label class="modal-label">Quantité</label>
+    <input class="modal-input" type="number" id="m-qty" min="1" value="1" />
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-remove" id="m-remove" onclick="removeOwned()" style="display:none">Retirer</button>
+      <button class="btn-save" onclick="saveOwned()">✓ Possédé</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const GAMES={
+  ygo:{label:'Yu-Gi-Oh',color:'var(--ygo)',types:['Booster','Tin box']},
+  lorcana:{label:'Lorcana',color:'var(--lorcana)',types:['Booster']},
+  pokemon:{label:'Pokémon',color:'var(--pokemon)',types:['Booster','ETB','Coffret / Bundle']}
+};
+let owned={};
+let allSetsData={ygo:null,lorcana:null,pokemon:null};
+let activeGame='ygo';
+let activeType={ygo:'Booster',lorcana:'Booster',pokemon:'Booster'};
+let currentFilter={ygo:'',lorcana:'',pokemon:''};
+let modalSetId=null,modalGame=null;
+
+function saveLocal(){localStorage.setItem('tcg_owned_v1',JSON.stringify({owned,activeType}));}
+function loadLocal(){try{const s=localStorage.getItem('tcg_owned_v1');if(s){const p=JSON.parse(s);owned=p.owned||{};activeType=p.activeType||activeType;}}catch(e){}}
+
+async function fetchPokemon(){
+  const r=await fetch('https://api.pokemontcg.io/v2/sets?orderBy=-releaseDate&pageSize=250');
+  const d=await r.json();
+  const byGroup={};
+  (d.data||[]).forEach(s=>{const gr=s.series||'Autre';if(!byGroup[gr])byGroup[gr]=[];byGroup[gr].push({id:s.id,name:s.name,date:s.releaseDate||'',img:s.images?.logo||'',type:'Booster',series:gr});});
+  const seriesOrder=[...new Set((d.data||[]).map(s=>s.series||'Autre'))];
+  return{byGroup,seriesOrder};
+}
+
+async function fetchYgo(){
+  const r=await fetch('https://db.ygoprodeck.com/api/v7/cardsets.php');
+  const d=await r.json();
+  const byGroup={'Booster':{},'Tin box':{}};
+  const classifyType=name=>{const n=name.toLowerCase();if(n.includes('tin')||n.includes('collectors tin'))return 'Tin box';return 'Booster';};
+  (d||[]).forEach(s=>{
+    const type=classifyType(s.set_name);
+    const year=s.tcg_date?s.tcg_date.substring(0,4):'N/A';
+    if(!byGroup[type][year])byGroup[type][year]=[];
+    byGroup[type][year].push({id:s.set_code||s.set_name,name:s.set_name,date:s.tcg_date||'',img:'',type,series:year});
+  });
+  const result={};
+  ['Booster','Tin box'].forEach(type=>{
+    const years=Object.keys(byGroup[type]).sort((a,b)=>b-a);
+    result[type]={byGroup:byGroup[type],seriesOrder:years};
+  });
+  return result;
+}
+
+async function fetchLorcana(){
+  try{
+    const r=await fetch('https://api.lorcana-api.com/sets/all');
+    const d=await r.json();
+    const group=[];
+    (d||[]).forEach(s=>{
+      const name=s.Name||s.name||'';
+      const date=s.Release_Date||s.release_date||'';
+      const img=s.Thumbnail||s.thumbnail||'';
+      const code=s.Code||s.code||name;
+      group.push({id:code,name,date,img,type:'Booster',series:'Sets'});
+    });
+    return{byGroup:{'Sets':group},seriesOrder:['Sets']};
+  }catch(e){
+    const sets=[
+      {id:'TFC',name:"The First Chapter",date:'2023-08-18',img:''},
+      {id:'ROF',name:"Rise of the Floodborn",date:'2023-11-17',img:''},
+      {id:'ITI',name:"Into the Inklands",date:'2024-02-23',img:''},
+      {id:'URS',name:"Ursula's Return",date:'2024-05-17',img:''},
+      {id:'SSK',name:"Shimmering Skies",date:'2024-08-09',img:''},
+      {id:'AZU',name:"Azurite Sea",date:'2024-11-01',img:''},
+      {id:'ARC',name:"Archazia's Island",date:'2025-02-14',img:''},
+    ];
+    return{byGroup:{'Sets':sets.map(s=>({...s,type:'Booster',series:'Sets'}))},seriesOrder:['Sets']};
+  }
+}
+
+async function loadGame(game){
+  try{
+    let data;
+    if(game==='pokemon')data=await fetchPokemon();
+    else if(game==='ygo')data=await fetchYgo();
+    else data=await fetchLorcana();
+    allSetsData[game]=data;
+    renderTabs(game);renderContent(game);renderStats(game);renderGlobal();
+  }catch(e){
+    document.getElementById('content-'+game).innerHTML='<div class="error-msg">Erreur de chargement. Vérifiez votre connexion internet.</div>';
+  }
+}
+
+function getAllSetsForGame(game){
+  const data=allSetsData[game];if(!data)return[];
+  if(game==='ygo'){const type=activeType[game]||'Booster';const d=data[type];if(!d)return[];return d.seriesOrder.flatMap(y=>d.byGroup[y]||[]);}
+  return data.seriesOrder.flatMap(y=>data.byGroup[y]||[]);
+}
+
+function renderGlobal(){
+  let ownedCount=0,totalSets=0,spent=0;
+  Object.keys(GAMES).forEach(g=>{
+    totalSets+=getAllSetsForGame(g).length;
+    Object.values(owned[g]||{}).forEach(v=>{ownedCount++;spent+=v.price*v.qty;});
+  });
+  document.getElementById('g-owned').textContent=ownedCount;
+  document.getElementById('g-total').textContent=totalSets;
+  document.getElementById('g-spent').textContent=spent.toFixed(2)+' €';
+}
+
+function renderTabs(game){
+  const types=GAMES[game].types;
+  if(types.length<=1){document.getElementById('tabs-'+game).innerHTML='';return;}
+  const curType=activeType[game]||types[0];
+  document.getElementById('tabs-'+game).innerHTML=types.map(t=>`<button class="type-tab tab-${game} ${t===curType?'active':''}" onclick="setType('${game}','${t}')">${t}</button>`).join('');
+}
+
+function renderStats(game){
+  const allSets=getAllSetsForGame(game);
+  const ow=owned[game]||{};
+  const ownedCount=Object.keys(ow).length;
+  const spent=Object.values(ow).reduce((s,v)=>s+v.price*v.qty,0);
+  const c=GAMES[game].color;
+  document.getElementById('stats-'+game).innerHTML=`
+    <div class="pstat"><div class="pstat-val" style="color:${c}">${ownedCount}</div><div class="pstat-lbl">Possédés</div></div>
+    <div class="pstat"><div class="pstat-val" style="color:${c}">${allSets.length}</div><div class="pstat-lbl">Disponibles</div></div>
+    <div class="pstat"><div class="pstat-val" style="color:${c}">${spent.toFixed(2)} €</div><div class="pstat-lbl">Investi</div></div>`;
+}
+
+function renderContent(game){
+  const data=allSetsData[game];
+  if(!data){document.getElementById('content-'+game).innerHTML='<div class="loading"><span class="spinner"></span>Chargement...</div>';return;}
+  const filter=(currentFilter[game]||'').toLowerCase();
+  const ow=owned[game]||{};
+  let html='',groups,seriesOrder;
+  if(game==='ygo'){const type=activeType[game]||'Booster';const d=data[type];if(!d){document.getElementById('content-'+game).innerHTML='<div class="error-msg">Aucun set trouvé.</div>';return;}groups=d.byGroup;seriesOrder=d.seriesOrder;}
+  else{groups=data.byGroup;seriesOrder=data.seriesOrder;}
+  let totalShown=0;
+  seriesOrder.forEach(series=>{
+    let sets=groups[series]||[];
+    if(filter)sets=sets.filter(s=>s.name.toLowerCase().includes(filter));
+    if(!sets.length)return;
+    totalShown+=sets.length;
+    const ownedInGroup=sets.filter(s=>ow[s.id]).length;
+    html+=`<div class="series-group"><div class="series-title">${series}<span class="series-count">${ownedInGroup}/${sets.length}</span></div><div class="product-grid">`;
+    sets.forEach(s=>{
+      const isOwned=!!ow[s.id];
+      const qty=ow[s.id]?.qty||0;
+      const imgHtml=s.img?`<img class="product-img" src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.style.display='none'">`:`<div class="product-img-placeholder">📦</div>`;
+      html+=`<div class="product-card ${isOwned?'owned':''}" onclick="openModal('${game}','${encodeURIComponent(s.id)}')">
+        ${isOwned&&qty>1?`<span class="product-qty">×${qty}</span>`:''}
+        ${imgHtml}
+        <div class="product-name">${s.name}</div>
+        ${s.date?`<div class="product-date">${s.date}</div>`:''}
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  if(!totalShown)html='<div class="loading" style="color:var(--muted)">Aucun résultat.</div>';
+  document.getElementById('content-'+game).innerHTML=html;
+}
+
+function showGame(game){
+  activeGame=game;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+game).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{b.className='nav-btn';if(b.dataset.game===game)b.classList.add('active-'+game);});
+  if(!allSetsData[game])loadGame(game);
+}
+
+function setType(game,type){activeType[game]=type;saveLocal();renderTabs(game);renderContent(game);renderStats(game);}
+function filterSets(game,val){currentFilter[game]=val;renderContent(game);}
+
+function getSet(game,id){
+  const data=allSetsData[game];if(!data)return null;
+  let groups,seriesOrder;
+  if(game==='ygo'){const type=activeType[game]||'Booster';const d=data[type];if(!d)return null;groups=d.byGroup;seriesOrder=d.seriesOrder;}
+  else{groups=data.byGroup;seriesOrder=data.seriesOrder;}
+  for(const s of seriesOrder){const found=(groups[s]||[]).find(x=>x.id===id);if(found)return found;}
+  return null;
+}
+
+function openModal(game,encodedId){
+  const id=decodeURIComponent(encodedId);
+  modalGame=game;modalSetId=id;
+  const s=getSet(game,id);if(!s)return;
+  const ow=(owned[game]||{})[id];
+  const img=document.getElementById('m-img');
+  if(s.img){img.src=s.img;img.style.display='block';}else img.style.display='none';
+  document.getElementById('m-name').textContent=s.name;
+  document.getElementById('m-date').textContent=s.date?'Sortie : '+s.date:'';
+  document.getElementById('m-price').value=ow?ow.price:'';
+  document.getElementById('m-qty').value=ow?ow.qty:1;
+  document.getElementById('m-remove').style.display=ow?'block':'none';
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('m-price').focus(),60);
+}
+
+function closeModal(){document.getElementById('overlay').classList.remove('open');}
+
+function saveOwned(){
+  const price=parseFloat(document.getElementById('m-price').value)||0;
+  const qty=parseInt(document.getElementById('m-qty').value)||1;
+  if(!owned[modalGame])owned[modalGame]={};
+  owned[modalGame][modalSetId]={price,qty};
+  saveLocal();renderContent(modalGame);renderStats(modalGame);renderGlobal();closeModal();
+}
+
+function removeOwned(){
+  if(owned[modalGame])delete owned[modalGame][modalSetId];
+  saveLocal();renderContent(modalGame);renderStats(modalGame);renderGlobal();closeModal();
+}
+
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target===document.getElementById('overlay'))closeModal();});
+
+loadLocal();
+loadGame('ygo');
+</script>
+</body>
+</html>
